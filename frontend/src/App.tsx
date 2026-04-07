@@ -1,28 +1,60 @@
-import {useState} from 'react';
-import logo from './assets/images/logo-universal.png';
-import './App.css';
-import {Greet} from "../wailsjs/go/main/App";
+import {useEffect, useState} from 'react';
+import './App';
+
+import {
+    GetTask,
+    AddTask,
+    DeleteTask
+} from "../wailsjs/go/main/App"
+import { main } from '../wailsjs/go/models';
+
 
 function App() {
-    const [resultText, setResultText] = useState("Please enter your name below 👇");
-    const [name, setName] = useState('');
-    const updateName = (e: any) => setName(e.target.value);
-    const updateResultText = (result: string) => setResultText(result);
+     const [tasks, setTasks] = useState<main.Task[] | []>([]);
+  const [input, setInput] = useState("");
 
-    function greet() {
-        Greet(name).then(updateResultText);
-    }
+  useEffect(() => {
+    loadTasks();
+  }, []);
 
-    return (
-        <div id="App">
-            <img src={logo} id="logo" alt="logo"/>
-            <div id="result" className="result">{resultText}</div>
-            <div id="input" className="input-box">
-                <input id="name" className="input" onChange={updateName} autoComplete="off" name="input" type="text"/>
-                <button className="btn" onClick={greet}>Greet</button>
-            </div>
-        </div>
-    )
+  const loadTasks = async () => {
+    const data = await GetTask();
+    setTasks(data);
+  };
+
+  const handleAdd = async () => {
+    if (!input) return;
+    const updated = await AddTask(input);
+    setTasks(updated);
+    setInput("");
+  };
+
+  const handleDelete = async (id: number) => {
+    const updated = await DeleteTask(id);
+    setTasks(updated);
+  };
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h1>🐾 Todo Pet</h1>
+
+      <input
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        placeholder="Add a task..."
+      />
+      <button onClick={handleAdd}>Add</button>
+
+      <ul>
+        {tasks?.map((t: any) => (
+          <li key={t.id}>
+            {t.text}
+            <button onClick={() => handleDelete(t.id)}>❌</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export default App
